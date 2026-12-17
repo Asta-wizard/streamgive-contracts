@@ -85,6 +85,21 @@ accepts new streams for you.
 
 ### Verification can expire
 
+```mermaid
+stateDiagram-v2
+    [*] --> Registered: "register(owner, name) [Owner]"
+    Registered --> [*]: "unregister(owner) [Owner]"
+    Registered --> [*]: "reject_ngo(approver, owner) [Approver/Admin]"
+    Registered --> [*]: "remove_ngo(owner) [Admin]"
+    Registered --> Verified: "approve_ngo / batch_approve [Approver/Admin]"
+    Verified --> Expired: "ledger timestamp > verified_until (when VerifyPeriod > 0)"
+    Expired --> Verified: "renew_ngo(owner) [Admin]"
+    Verified --> Revoked: "revoke_ngo(approver, owner) [Approver/Admin]"
+    Expired --> Revoked: "revoke_ngo(approver, owner) [Approver/Admin]"
+    Revoked --> Verified: "approve_ngo / batch_approve [Approver/Admin]"
+    Revoked --> [*]: "unregister(owner) [Owner] or remove_ngo(owner) [Admin]"
+```
+
 The admin can configure a verification period with `set_verify_period(seconds)`.
 With a period of `0` (the default), approvals never expire. With a period set,
 each approval runs out that many seconds after it is granted, and only the

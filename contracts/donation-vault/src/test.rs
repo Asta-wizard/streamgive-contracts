@@ -9648,3 +9648,74 @@ fn set_memo_rejects_a_cancelled_stream() {
     );
     assert_eq!(s.client.get_stream(&stream_id).memo, memo);
 }
+
+#[test]
+fn stream_summary_matches_active_stream_with_fees() {
+    let s = setup();
+    let treasury = Address::generate(&s.env);
+    s.client.set_treasury(&treasury);
+    s.client.set_fee_bps(&500); // 5%
+    s.token_admin.mint(&s.donor, &1_000);
+
+    let stream_id = s
+        .client
+        .create_stream(&s.donor, &s.ngo, &s.token.address, &1_000, &10);
+    let created_at = s.client.get_stream(&stream_id).created_at;
+
+    s.env.ledger().with_mut(|l| l.timestamp += 40);
+
+    let summary = s.client.stream_summary(&stream_id);
+    assert_eq!(summary.stream, s.client.get_stream(&stream_id));
+    assert_eq!(summary.pending_accrual, 400);
+    assert_eq!(summary.pending_fee, 20);
+    assert_eq!(summary.pending_payout, 380);
+    assert_eq!(summary.depletion_time, Some(created_at + 100));
+}
+
+#[test]
+fn stream_summary_returns_zero_accrual_when_paused() {
+    let s = setup();
+    s.token_admin.mint(&s.donor, &1_000);
+
+    let stream_id = s
+        .client
+        .create_stream(&s.donor, &s.ngo, &s.token.address, &1_000, &10);
+    s.client.pause_stream(&stream_id);
+    s.env.ledger().with_mut(|l| l.timestamp += 50);
+
+    let summary = s.client.stream_summary(&stream_id);
+    assert_eq!(summary.stream.status, StreamStatus::Paused);
+    assert_eq!(summary.pending_accrual, 0);
+    assert_eq!(summary.pending_payout, 0);
+    assert_eq!(summary.pending_fee, 0);
+    assert!(summary.depletion_time.is_some());
+}
+
+#[test]
+fn stream_summary_handles_drained_and_cancelled_streams() {
+    let s = setup();
+    s.token_admin.mint(&s.donor, &2_000);
+
+    let drained_id = s
+        .client
+        .create_stream(&s.donor, &s.ngo, &s.token.address, &500, &10);
+    s.env.ledger().with_mut(|l| l.timestamp += 60);
+    s.client.withdraw(&drained_id);
+
+    let drained = s.client.stream_summary(&drained_id);
+    assert_eq!(drained.stream.balance, 0);
+    assert_eq!(drained.pending_accrual, 0);
+    assert_eq!(drained.pending_payout, 0);
+    assert_eq!(drained.depletion_time, Some(drained.stream.last_update));
+
+    let cancelled_id = s
+        .client
+        .create_stream(&s.donor, &s.ngo, &s.token.address, &500, &10);
+    s.client.cancel_stream(&cancelled_id);
+
+    let cancelled = s.client.stream_summary(&cancelled_id);
+    assert_eq!(cancelled.stream.status, StreamStatus::Cancelled);
+    assert_eq!(cancelled.pending_accrual, 0);
+    assert_eq!(cancelled.pending_payout, 0);
+    assert_eq!(cancelled.depletion_time, None);
+}

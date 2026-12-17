@@ -101,6 +101,7 @@ for what works while the vault is paused, and the
 | `depletion_time` | Anyone | View. |
 | `preview_stream` | Anyone | View. Estimates duration, token fee and validation errors before creation. |
 | `pending_payout` | Anyone | View. |
+| `stream_summary` | Anyone | View. |
 | `pending_refund` | Anyone | View. |
 | `paused` | Anyone | View. |
 | `get_config` | Anyone | View. |

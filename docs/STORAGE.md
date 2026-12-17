@@ -205,3 +205,31 @@ TTL. Read-only views do not bump TTL. `cancel_stream`, `rescue_stream`, and
 affected persistent stream and index entries. `withdraw_batch` refreshes every
 stream it inspects successfully; `withdraw_all` refreshes the page's streams.
 
+---
+
+## Stream Storage Rent Cost Estimate
+
+### Persistent Entries Per Stream
+
+Each active stream touches the following storage entries:
+
+| Entry | Storage Type | Approximate Serialized Size | Bump / Threshold |
+| --- | --- | --- | --- |
+| `DataKey::Stream(u64)` | Persistent | ~200–260 bytes (key + donor/NGO/token addresses, `i128` amounts, timestamps, optional memo) | 90 days (`1,555,200` ledgers) / 89 days (`1,537,920`) |
+| `DataKey::DonorStreamCount(Address)` | Persistent | ~64 bytes (shared across all streams of one donor) | 90 days (`1,555,200` ledgers) / 89 days (`1,537,920`) |
+| Instance state (`Admin`, `NextStreamId`, totals) | Instance | Shared across the entire contract | 30 days (`518,400` ledgers) / 29 days (`501,120`) |
+
+### Worked Yearly Keep-Alive Estimate
+
+Assuming an average 5-second ledger close (`17,280` ledgers/day, `~6,307,200` ledgers/year):
+
+1. **Bump frequency for an idle stream:** A `Stream(u64)` entry has a 90-day TTL (`1,555,200` ledgers). Keeping an idle stream alive for 1 full year (`365` days) via permissionless `extend_stream(stream_id)` requires:
+   $$\lceil 365 / 90 \rceil = 5 \text{ TTL extensions (or } \approx 4.06 \text{ full 90-day periods/year)}$$
+2. **Rent bytes × ledgers:** For a ~240-byte persistent `Stream(u64)` entry extended by `1,555,200` ledgers per bump:
+   - Per 90-day bump: `240 bytes × 1,555,200 ledgers ≈ 373.2 million byte-ledgers`
+   - Per year (4.06 periods): `~1.515 billion byte-ledgers/year`
+3. **Fee estimate:** Under Soroban persistent storage rent pricing (~2,100 stroops per KB per 1,000,000 ledgers for rent + transaction inclusion base fee of ~100 stroops + read/write resource fee of ~0.005–0.02 XLM per tx):
+   - Persistent rent for 240 bytes over 1 year (`6,307,200` ledgers): `0.24 KB × 6.307 × 2,100 ≈ 3,179 stroops` (`~0.00032 XLM`)
+   - Transaction execution & inclusion fees across 4–5 `extend_stream` calls/year (`~0.01 XLM` each): `~0.04–0.05 XLM/year` per idle stream.
+   - **Active streams** incur zero separate keep-alive transactions because `withdraw`, `top_up`, and `modify_rate` refresh `Stream(u64)` automatically.
+

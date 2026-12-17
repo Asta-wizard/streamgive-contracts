@@ -499,6 +499,24 @@ pub struct DonorTotals {
     pub withdrawn: i128,
 }
 
+/// Combined live stream view returned by `stream_summary`, aggregating the
+/// stored `Stream`, current accrued amount, net payout after fees, fee cut,
+/// and projected depletion timestamp in a single call.
+#[contracttype]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StreamSummary {
+    /// Stored stream record.
+    pub stream: Stream,
+    /// Gross amount accrued at the current ledger timestamp (`0` when paused).
+    pub pending_accrual: i128,
+    /// Net amount the NGO would receive if `withdraw` were called right now.
+    pub pending_payout: i128,
+    /// Protocol fee portion of `pending_accrual`.
+    pub pending_fee: i128,
+    /// Projected ledger timestamp at which the stream runs dry, or `None`.
+    pub depletion_time: Option<u64>,
+}
+
 /// All admin configuration and global contract parameters returned by `get_config`.
 #[contracttype]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -2334,6 +2352,32 @@ impl DonationVault {
         };
         let fee = compute_fee(&env, &stream.token, gross);
         Ok((gross - fee, fee))
+    }
+
+    /// Read-only combined view returning the stored stream, accrued amount,
+    /// net payout after fees, fee amount, and projected depletion timestamp in
+    /// one call.
+    pub fn stream_summary(env: Env, stream_id: u64) -> Result<StreamSummary, Error> {
+        let stream = load_stream(&env, stream_id)?;
+
+        let gross = if stream.status == StreamStatus::Paused {
+            0
+        } else {
+            let now = env.ledger().timestamp();
+            let elapsed = now.saturating_sub(accrual_base(&stream));
+            math::accrued(stream.rate, elapsed, stream.balance)
+        };
+        let pending_fee = compute_fee(&env, &stream.token, gross);
+        let depletion_time = math::seconds_to_deplete(stream.rate, stream.balance)
+            .and_then(|seconds| accrual_base(&stream).checked_add(seconds));
+
+        Ok(StreamSummary {
+            stream,
+            pending_accrual: gross,
+            pending_payout: gross - pending_fee,
+            pending_fee,
+            depletion_time,
+        })
     }
 
     /// Read-only view of the amount a `cancel_stream` would refund the donor
