@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 use soroban_sdk::{token, Address, Env};
 
 use crate::math;

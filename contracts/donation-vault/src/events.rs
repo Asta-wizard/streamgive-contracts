@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 use soroban_sdk::{contractevent, Address, Bytes, BytesN};
 
 #[contractevent(topics = ["propadmin"], data_format = "single-value")]
