@@ -268,6 +268,33 @@ point on, and does not alter entries already approved.
 | Topics | `("verperiod",)` |
 | Data | `verify_period: u64` |
 
+### `ownprop`
+
+Emitted when an NGO owner proposes transferring ownership of their NGO to a new address.
+
+| | |
+|---|---|
+| Topics | `("ownprop", current_owner: Address)` |
+| Data | `new_owner: Address` |
+
+### `ownaccpt`
+
+Emitted when the proposed new owner accepts an NGO ownership transfer.
+
+| | |
+|---|---|
+| Topics | `("ownaccpt", old_owner: Address)` |
+| Data | `new_owner: Address` |
+
+### `owncancel`
+
+Emitted when the current NGO owner cancels a pending ownership transfer proposal.
+
+| | |
+|---|---|
+| Topics | `("owncancel", owner: Address)` |
+| Data | `()` (no payload) |
+
 ## `donation-vault`
 
 ### `init`
