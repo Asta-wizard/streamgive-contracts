@@ -89,6 +89,7 @@ abort the invocation.
 | `execute_upgrade` | none / `Result<(), Error>` | admin | `NoPendingUpgrade`, `UpgradeDelayNotElapsed`, `AdminRenounced` | `upgrade` |
 | `cancel_upgrade` | none / `Result<(), Error>` | admin | `NoPendingUpgrade`, `AdminRenounced` | `upcancel` |
 | `sweep_surplus` | `token: Address, amount: i128` / `Result<(), Error>` | admin | `NoTreasury`, `SweepExceedsSurplus`, `InvalidAmount`, `AdminRenounced` | `sweep` |
+| `sweep_surplus_to` | `token: Address, amount: i128, destination: Address` / `Result<(), Error>` | admin | `InvalidSweepDestination`, `SweepExceedsSurplus`, `InvalidAmount`, `ContractPaused`, `AdminRenounced` | `sweep` |
 | `upgrade` | `new_wasm_hash: BytesN<32>` / `Result<(), Error>` | admin | `UpgradeTimelockEnabled`, `AdminRenounced` | `upgrade` |
 
 ## ngo-registry
