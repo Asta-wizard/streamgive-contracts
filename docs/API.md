@@ -50,6 +50,9 @@ abort the invocation.
 | `allowed_tokens` | none / `Vec<Address>` | none | — | — |
 | `set_min_deposit` | `min_deposit: i128` / `Result<(), Error>` | admin | `InvalidAmount`, `AdminRenounced` | `mindep` |
 | `min_deposit` | none / `i128` | none | — | — |
+| `set_max_deposit_per_stream` | `max_deposit: i128` / `Result<(), Error>` | admin | `InvalidAmount`, `AdminRenounced` | `maxdep` |
+| `clear_max_deposit_per_stream` | none / `Result<(), Error>` | admin | `AdminRenounced` | `maxdepclr` |
+| `max_deposit_per_stream` | none / `Option<i128>` | none | — | — |
 | `set_cancel_grace_ledgers` | `grace_ledgers: u32` / `Result<(), Error>` | admin | `AdminRenounced` | `grceset` |
 | `cancel_grace_ledgers` | none / `u32` | none | — | — |
 | `set_max_streams_per_donor` | `limit: u64` / `Result<(), Error>` | admin | `InvalidAmount`, `AdminRenounced` | `maxstrm` |
