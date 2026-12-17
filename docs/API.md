@@ -73,6 +73,7 @@ abort the invocation.
 | `cancel_stream` | `stream_id: u64` / `Result<i128, Error>` | donor | `StreamNotFound`, `StreamCancelled`, `ContractPaused` | `cancel` |
 | `rescue_stream` | `stream_id: u64` / `Result<i128, Error>` | admin, vault paused | `NotPaused`, `StreamNotFound`, `StreamCancelled`, `AdminRenounced` | `rescue` |
 | `top_up` | `stream_id: u64, amount: i128` / `Result<(), Error>` | donor | `InvalidAmount`, `StreamNotFound`, `StreamCancelled`, `ContractPaused`, `ArithmeticOverflow` | `topup` |
+| `reduce_balance` | `stream_id: u64, amount: i128` / `Result<(), Error>` | donor | `ContractPaused`, `InvalidAmount`, `StreamNotFound`, `StreamCancelled`, `StreamPaused`, `ArithmeticOverflow`, `StreamTooShort` | `reduce` |
 | `modify_rate` | `stream_id: u64, new_rate: i128` / `Result<(), Error>` | donor | `InvalidAmount`, `StreamNotFound`, `StreamCancelled`, `ContractPaused`, `RateTooHigh`, `StreamTooShort` | `ratemod` |
 | `transfer_stream` | `stream_id: u64, new_ngo: Address` / `Result<(), Error>` | donor | `StreamNotFound`, `StreamCancelled`, `ContractPaused`, `NgoNotVerified`, `InvalidNgo` | `transfer`, `drained` when applicable |
 | `upgrade_delay` | none / `u64` | none | — | — |
