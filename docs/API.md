@@ -27,6 +27,7 @@ abort the invocation.
 | `donor_stream_count` | `donor: Address` / `u64` | none | — | — |
 | `donor_totals` | `donor: Address, token: Address` / `Result<DonorTotals, Error>` (committed, gross withdrawn) | none | `ArithmeticOverflow` | — |
 | `streams_by_ngo` | `ngo: Address, start: u32, limit: u32` / `Vec<u64>` | none | — | — |
+| `active_streams_by_ngo` | `ngo: Address, start: u32, limit: u32` / `ActiveStreamsPage` | none | — | — |
 | `stream_count` | none / `u64` | none | — | — |
 | `pending_accrual` | `stream_id: u64` / `Result<i128, Error>` | none | `StreamNotFound` | — |
 | `depletion_time` | `stream_id: u64` / `Result<Option<u64>, Error>` | none | `StreamNotFound` | — |
