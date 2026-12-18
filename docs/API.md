@@ -70,6 +70,7 @@ abort the invocation.
 | `create_stream` | `donor, ngo, token: Address, deposit, rate: i128` / `Result<u64, Error>` | donor | `InvalidAmount`, `DepositTooLow`, `StreamLimitExceeded`, `NgoNotVerified`, `ContractPaused`, `SelfStream`, `InvalidNgo`, `InvalidToken`, `RateTooHigh`, `StreamTooShort`, `ArithmeticOverflow` | `created` |
 | `create_stream_with_start` | above plus `start: u64` / `Result<u64, Error>` | donor | above plus `StartTooFar` | `created` |
 | `create_stream_with_memo` | above plus `memo: Bytes` / `Result<u64, Error>` | donor | above plus `MemoTooLong` | `created` |
+| `preview_stream` | `token: Address, deposit: i128, rate: i128` / `StreamPreview` | none | — (returns `error: Option<u32>` in `StreamPreview`) | — |
 | `pause_stream` | `stream_id: u64` / `Result<i128, Error>` | donor | `StreamNotFound`, `StreamAlreadyPaused`, `StreamCancelled` | `streampause`, `drained` when applicable |
 | `resume_stream` | `stream_id: u64` / `Result<(), Error>` | donor | `StreamNotFound`, `StreamNotPaused`, `StreamCancelled` | `streamresume` |
 | `withdraw` | `stream_id: u64` / `Result<i128, Error>` | NGO / payout authorizer | `StreamNotFound`, `NothingToWithdraw`, `ContractPaused`, `StreamPaused`, `StreamCancelled` | `withdraw`, `drained` |
@@ -78,6 +79,7 @@ abort the invocation.
 | `cancel_stream` | `stream_id: u64` / `Result<i128, Error>` | donor | `StreamNotFound`, `StreamCancelled`, `ContractPaused` | `cancel` |
 | `rescue_stream` | `stream_id: u64` / `Result<i128, Error>` | admin, vault paused | `NotPaused`, `StreamNotFound`, `StreamCancelled`, `AdminRenounced` | `rescue` |
 | `top_up` | `stream_id: u64, amount: i128` / `Result<(), Error>` | donor | `InvalidAmount`, `StreamNotFound`, `StreamCancelled`, `ContractPaused`, `ArithmeticOverflow` | `topup` |
+| `reduce_balance` | `stream_id: u64, amount: i128` / `Result<(), Error>` | donor | `ContractPaused`, `InvalidAmount`, `StreamNotFound`, `StreamCancelled`, `StreamPaused`, `ArithmeticOverflow`, `StreamTooShort` | `reduce` |
 | `modify_rate` | `stream_id: u64, new_rate: i128` / `Result<(), Error>` | donor | `InvalidAmount`, `StreamNotFound`, `StreamCancelled`, `ContractPaused`, `RateTooHigh`, `StreamTooShort` | `ratemod` |
 | `transfer_stream` | `stream_id: u64, new_ngo: Address` / `Result<(), Error>` | donor | `StreamNotFound`, `StreamCancelled`, `ContractPaused`, `NgoNotVerified`, `InvalidNgo` | `transfer`, `drained` when applicable |
 | `upgrade_delay` | none / `u64` | none | — | — |
