@@ -122,6 +122,7 @@ returns `NotRegistered`; boolean/list views return empty/false for absent data.
 | `categories` | `owner: Address` / `u32` | none | — | — |
 | `get_ngo` | `owner: Address` / `Result<Ngo, Error>` | none | `NotRegistered` | — |
 | `is_verified` | `owner: Address` / `bool` | none | — | — |
+| `verification_status` | `owner: Address` / `VerificationStatus` | none | — | — |
 | `ngo_count` | none / `u64` | none | — | — |
 | `verified_count` | none / `u64` | none | — | — |
 | `set_verify_period` | `seconds: u64` / `Result<(), Error>` | admin | `NotInitialized`, `ArithmeticOverflow` | `verperiod` |
