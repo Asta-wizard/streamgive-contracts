@@ -77,6 +77,7 @@ abort the invocation.
 | `withdraw_batch` | `stream_ids: Vec<u64>` / `Result<Vec<i128>, Error>` | one NGO / payout authorizer | `StreamNotFound`, `NothingToWithdraw`, `MixedNgo`, `DuplicateStreamId`, `ContractPaused`, `StreamPaused` | one `withdraw` per settled stream, `drained` per emptied stream |
 | `withdraw_all` | `ngo: Address, start: u32, limit: u32` / `Result<WithdrawAllPage, Error>` | NGO / payout authorizer | `NothingToWithdraw`, `ContractPaused`, `StreamNotFound` | `withdraw`, `drained` |
 | `cancel_stream` | `stream_id: u64` / `Result<i128, Error>` | donor | `StreamNotFound`, `StreamCancelled`, `ContractPaused` | `cancel` |
+| `cancel_streams` | `stream_ids: Vec<u64>` / `Result<Vec<i128>, Error>` | donor (all streams must share one donor) | `BatchLimitExceeded`, `DuplicateStreamId`, `StreamNotFound`, `NotStreamOwner`, `StreamCancelled` | one `cancel` per stream |
 | `rescue_stream` | `stream_id: u64` / `Result<i128, Error>` | admin, vault paused | `NotPaused`, `StreamNotFound`, `StreamCancelled`, `AdminRenounced` | `rescue` |
 | `top_up` | `stream_id: u64, amount: i128` / `Result<(), Error>` | donor | `InvalidAmount`, `StreamNotFound`, `StreamCancelled`, `ContractPaused`, `ArithmeticOverflow` | `topup` |
 | `reduce_balance` | `stream_id: u64, amount: i128` / `Result<(), Error>` | donor | `ContractPaused`, `InvalidAmount`, `StreamNotFound`, `StreamCancelled`, `StreamPaused`, `ArithmeticOverflow`, `StreamTooShort` | `reduce` |
@@ -125,8 +126,11 @@ returns `NotRegistered`; boolean/list views return empty/false for absent data.
 | `update_name` | `owner: Address, name: String` / `Result<(), Error>` | owner | `NotRegistered`, `AlreadyVerified`, `InvalidName`, `NameTooLong` | `renamed` |
 | `set_metadata_uri` | `owner: Address, metadata_uri: Option<String>` / `Result<(), Error>` | owner | `NotRegistered`, `MetadataUriTooLong` | `metadata` |
 | `metadata_uri` | `owner: Address` / `Option<String>` | none | — | — |
+| `set_categories` | `owner: Address, categories: u32` / `Result<(), Error>` | owner | `InvalidCategories`, `NotRegistered`, `AlreadyVerified` | `catset` |
+| `categories` | `owner: Address` / `u32` | none | — | — |
 | `get_ngo` | `owner: Address` / `Result<Ngo, Error>` | none | `NotRegistered` | — |
 | `is_verified` | `owner: Address` / `bool` | none | — | — |
+| `verification_status` | `owner: Address` / `VerificationStatus` | none | — | — |
 | `ngo_count` | none / `u64` | none | — | — |
 | `verified_count` | none / `u64` | none | — | — |
 | `set_verify_period` | `seconds: u64` / `Result<(), Error>` | admin | `NotInitialized`, `ArithmeticOverflow` | `verperiod` |
@@ -136,6 +140,9 @@ returns `NotRegistered`; boolean/list views return empty/false for absent data.
 | `revoke_ngo` | `approver: Address, ngo_owner: Address` / `Result<(), Error>` | approver | `NotApprover`, `NotRegistered`, `NotVerified` | `revoked` |
 | `renew_ngo` | `ngo_owner: Address` / `Result<(), Error>` | admin | `NoVerifyPeriod`, `NotRegistered`, `NotVerified`, `ArithmeticOverflow` | `renew` |
 | `touch_ngo` | `owner: Address` / `Result<(), Error>` | none | `NotRegistered` | — |
+| `propose_owner_transfer` | `current_owner: Address, new_owner: Address` / `Result<(), Error>` | current owner | `InvalidAdmin`, `NotRegistered` | `ownprop` |
+| `accept_owner_transfer` | `old_owner: Address, new_owner: Address` / `Result<(), Error>` | new owner | `NotRegistered`, `NoPendingAdmin`, `AlreadyRegistered` | `ownaccpt` |
+| `cancel_owner_transfer` | `owner: Address` / `Result<(), Error>` | owner | `NotRegistered`, `NoPendingAdmin` | `owncancel` |
 | `upgrade` | `new_wasm_hash: BytesN<32>` / `Result<(), Error>` | admin | `NotInitialized` | `upgrade` |
 
 For event topic and payload layouts, see [EVENTS.md](./EVENTS.md). For
