@@ -132,6 +132,9 @@ returns `NotRegistered`; boolean/list views return empty/false for absent data.
 | `revoke_ngo` | `approver: Address, ngo_owner: Address` / `Result<(), Error>` | approver | `NotApprover`, `NotRegistered`, `NotVerified` | `revoked` |
 | `renew_ngo` | `ngo_owner: Address` / `Result<(), Error>` | admin | `NoVerifyPeriod`, `NotRegistered`, `NotVerified`, `ArithmeticOverflow` | `renew` |
 | `touch_ngo` | `owner: Address` / `Result<(), Error>` | none | `NotRegistered` | — |
+| `propose_owner_transfer` | `current_owner: Address, new_owner: Address` / `Result<(), Error>` | current owner | `InvalidAdmin`, `NotRegistered` | `ownprop` |
+| `accept_owner_transfer` | `old_owner: Address, new_owner: Address` / `Result<(), Error>` | new owner | `NotRegistered`, `NoPendingAdmin`, `AlreadyRegistered` | `ownaccpt` |
+| `cancel_owner_transfer` | `owner: Address` / `Result<(), Error>` | owner | `NotRegistered`, `NoPendingAdmin` | `owncancel` |
 | `upgrade` | `new_wasm_hash: BytesN<32>` / `Result<(), Error>` | admin | `NotInitialized` | `upgrade` |
 
 For event topic and payload layouts, see [EVENTS.md](./EVENTS.md). For
