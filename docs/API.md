@@ -118,6 +118,8 @@ returns `NotRegistered`; boolean/list views return empty/false for absent data.
 | `update_name` | `owner: Address, name: String` / `Result<(), Error>` | owner | `NotRegistered`, `AlreadyVerified`, `InvalidName`, `NameTooLong` | `renamed` |
 | `set_metadata_uri` | `owner: Address, metadata_uri: Option<String>` / `Result<(), Error>` | owner | `NotRegistered`, `MetadataUriTooLong` | `metadata` |
 | `metadata_uri` | `owner: Address` / `Option<String>` | none | — | — |
+| `set_categories` | `owner: Address, categories: u32` / `Result<(), Error>` | owner | `InvalidCategories`, `NotRegistered`, `AlreadyVerified` | `catset` |
+| `categories` | `owner: Address` / `u32` | none | — | — |
 | `get_ngo` | `owner: Address` / `Result<Ngo, Error>` | none | `NotRegistered` | — |
 | `is_verified` | `owner: Address` / `bool` | none | — | — |
 | `ngo_count` | none / `u64` | none | — | — |
