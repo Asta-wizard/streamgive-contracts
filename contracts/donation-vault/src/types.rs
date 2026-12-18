@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 use soroban_sdk::{
     contractclient, contracterror, contracttype, Address, Bytes, BytesN, Env, String, Vec,
 };

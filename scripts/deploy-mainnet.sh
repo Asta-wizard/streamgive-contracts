@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Builds both contracts, deploys them to Stellar MAINNET, initializes each
 # with the admin wallet, and records the resulting contract IDs under the
 # "mainnet" key of deployments.json at the repo root.

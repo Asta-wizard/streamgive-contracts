@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Fails if any contract's compiled wasm exceeds its size budget below, and
 # always prints each contract's current size so growth is visible in every
 # CI run even when a change stays under the limit. Soroban resource fees

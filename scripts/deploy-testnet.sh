@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Builds both contracts, deploys them to Stellar testnet, initializes each
 # with the deploying identity as admin, and writes the resulting contract
 # IDs to deployments.json at the repo root.
