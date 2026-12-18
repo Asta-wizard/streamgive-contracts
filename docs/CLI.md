@@ -141,3 +141,39 @@ stellar contract invoke --id "$VAULT_ID" --source "$ADMIN" --network "$NETWORK" 
 argument names for your installed CLI version, append `--help` after its name,
 for example `-- set_fee_bps --help`. For simulation without submitting, add
 `--send=no` before `--`.
+
+## Transfer an NGO to a new owner
+
+Moving a registered NGO to a new owner address is a two-step handshake on
+`ngo-registry` that preserves the NGO's verification status:
+
+1. **Propose the transfer** — the current NGO owner must sign (`--source "$NGO"`).
+2. **Accept the transfer** — the proposed new owner must sign (`--source "$NEW_NGO"`).
+
+```sh
+export NEW_NGO=new-ngo-testnet
+export NEW_NGO_ADDRESS="$(stellar keys address "$NEW_NGO")"
+
+# Step 1: Current NGO owner proposes the transfer
+stellar contract invoke --id "$REGISTRY_ID" --source "$NGO" --network "$NETWORK" \
+  -- propose_owner_transfer --current_owner "$NGO_ADDRESS" --new_owner "$NEW_NGO_ADDRESS"
+
+# Step 2: Proposed new owner accepts the transfer
+stellar contract invoke --id "$REGISTRY_ID" --source "$NEW_NGO" --network "$NETWORK" \
+  -- accept_owner_transfer --old_owner "$NGO_ADDRESS" --new_owner "$NEW_NGO_ADDRESS"
+```
+
+## Renounce the vault admin role
+
+> **Warning:** `renounce_admin` is **permanent and cannot be undone**. Once
+> confirmed, the admin key and any pending admin proposal are removed and every
+> admin-gated operation on `donation-vault` (pausing, fee and limit changes,
+> registry updates, surplus sweeps, and contract upgrades) is permanently
+> disabled.
+
+The current vault admin must sign (`--source "$ADMIN"`):
+
+```sh
+stellar contract invoke --id "$VAULT_ID" --source "$ADMIN" --network "$NETWORK" \
+  -- renounce_admin
+```
