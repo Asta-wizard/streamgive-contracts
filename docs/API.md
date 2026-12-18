@@ -24,8 +24,10 @@ abort the invocation.
 | `get_stream` | `stream_id: u64` / `Result<Stream, Error>` | none | `StreamNotFound` | — |
 | `get_streams` | `ids: Vec<u64>` / `Result<Vec<Option<Stream>>, Error>` | none | `BatchLimitExceeded` | — |
 | `streams_by_donor` | `donor: Address` / `Vec<u64>` | none | — | — |
+| `donor_stream_count` | `donor: Address` / `u64` | none | — | — |
 | `donor_totals` | `donor: Address, token: Address` / `Result<DonorTotals, Error>` (committed, gross withdrawn) | none | `ArithmeticOverflow` | — |
 | `streams_by_ngo` | `ngo: Address, start: u32, limit: u32` / `Vec<u64>` | none | — | — |
+| `active_streams_by_ngo` | `ngo: Address, start: u32, limit: u32` / `ActiveStreamsPage` | none | — | — |
 | `stream_count` | none / `u64` | none | — | — |
 | `pending_accrual` | `stream_id: u64` / `Result<i128, Error>` | none | `StreamNotFound` | — |
 | `depletion_time` | `stream_id: u64` / `Result<Option<u64>, Error>` | none | `StreamNotFound` | — |
@@ -48,6 +50,9 @@ abort the invocation.
 | `allowed_tokens` | none / `Vec<Address>` | none | — | — |
 | `set_min_deposit` | `min_deposit: i128` / `Result<(), Error>` | admin | `InvalidAmount`, `AdminRenounced` | `mindep` |
 | `min_deposit` | none / `i128` | none | — | — |
+| `set_max_deposit_per_stream` | `max_deposit: i128` / `Result<(), Error>` | admin | `InvalidAmount`, `AdminRenounced` | `maxdep` |
+| `clear_max_deposit_per_stream` | none / `Result<(), Error>` | admin | `AdminRenounced` | `maxdepclr` |
+| `max_deposit_per_stream` | none / `Option<i128>` | none | — | — |
 | `set_cancel_grace_ledgers` | `grace_ledgers: u32` / `Result<(), Error>` | admin | `AdminRenounced` | `grceset` |
 | `cancel_grace_ledgers` | none / `u32` | none | — | — |
 | `set_max_streams_per_donor` | `limit: u64` / `Result<(), Error>` | admin | `InvalidAmount`, `AdminRenounced` | `maxstrm` |
@@ -84,6 +89,7 @@ abort the invocation.
 | `execute_upgrade` | none / `Result<(), Error>` | admin | `NoPendingUpgrade`, `UpgradeDelayNotElapsed`, `AdminRenounced` | `upgrade` |
 | `cancel_upgrade` | none / `Result<(), Error>` | admin | `NoPendingUpgrade`, `AdminRenounced` | `upcancel` |
 | `sweep_surplus` | `token: Address, amount: i128` / `Result<(), Error>` | admin | `NoTreasury`, `SweepExceedsSurplus`, `InvalidAmount`, `AdminRenounced` | `sweep` |
+| `sweep_surplus_to` | `token: Address, amount: i128, destination: Address` / `Result<(), Error>` | admin | `InvalidSweepDestination`, `SweepExceedsSurplus`, `InvalidAmount`, `ContractPaused`, `AdminRenounced` | `sweep` |
 | `upgrade` | `new_wasm_hash: BytesN<32>` / `Result<(), Error>` | admin | `UpgradeTimelockEnabled`, `AdminRenounced` | `upgrade` |
 
 ## ngo-registry
