@@ -2776,6 +2776,14 @@ impl DonationVault {
         MAX_FEE_BPS
     }
 
+    /// Returns the maximum stream memo length, in bytes.
+    ///
+    /// This is exposed on-chain so clients and forms can validate memo lengths
+    /// against the contract's cap without hard-coding `MAX_MEMO_BYTES`.
+    pub fn max_memo_len(_env: Env) -> u32 {
+        MAX_MEMO_BYTES
+    }
+
     /// Sets a per-token protocol fee override, in basis points (issue
     /// #200). `pay_ngo` uses this instead of the global `fee_bps` for any
     /// payout in `token`, falling back to the global default for every

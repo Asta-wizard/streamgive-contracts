@@ -105,6 +105,23 @@ stellar contract invoke --id "$VAULT_ID" --source "$NGO" --network "$NETWORK" \
   -- withdraw --stream_id 0
 ```
 
+## Keep storage alive
+
+`extend_stream` bumps a stream's persistent-storage TTL in `donation-vault`,
+and `touch_ngo` bumps a registered NGO entry's storage TTL in `ngo-registry`.
+Neither call changes contract state or requires contract authorization, so
+anyone can submit them: `--source` only needs to be any funded identity to
+sign and pay the transaction fee (here `$DONOR` is used as an example).
+Replace `0` with the stream ID to extend.
+
+```sh
+stellar contract invoke --id "$VAULT_ID" --source "$DONOR" --network "$NETWORK" \
+  -- extend_stream --stream_id 0
+
+stellar contract invoke --id "$REGISTRY_ID" --source "$DONOR" --network "$NETWORK" \
+  -- touch_ngo --owner "$NGO_ADDRESS"
+```
+
 ## Pause or resume the vault
 
 Only the vault admin can pause or unpause it:

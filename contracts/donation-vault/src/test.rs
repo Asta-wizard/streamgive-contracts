@@ -1421,6 +1421,12 @@ fn max_fee_bps_is_exposed_on_chain() {
 }
 
 #[test]
+fn max_memo_len_is_exposed_on_chain() {
+    let s = setup();
+    assert_eq!(s.client.max_memo_len(), MAX_MEMO_BYTES);
+}
+
+#[test]
 fn token_fee_bps_falls_back_to_the_global_default_with_no_override() {
     let s = setup();
     let treasury = Address::generate(&s.env);
