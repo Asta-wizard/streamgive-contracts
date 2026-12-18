@@ -364,7 +364,7 @@ currently allocated up to code 41. See [docs/UPGRADE_POLICY.md](docs/UPGRADE_POL
 
 ### `ngo-registry`
 
-Codes 1–15 are the full `Error` enum. The same append-only rule applies. Admin-gated entry points first call
+Codes 1–22 are the full `Error` enum. The same append-only rule applies. Admin-gated entry points first call
 `require_admin`, and the review entry points first call `require_approver`, so they can also return
 `NotInitialized` or `NotApprover`. The admin is an implicit approver: the
 registry keeps an admin-managed list of additional addresses permitted to
@@ -390,6 +390,12 @@ key.
 | 14 | `MetadataUriTooLong` | The metadata URI exceeds 512 bytes. | `set_metadata_uri` |
 | 15 | `NoVerifyPeriod` | `renew_ngo` was called while no verification period is configured. | `renew_ngo` |
 | 16 | `RegistrationsPaused` | `register` was called while the admin has paused new registrations. | `register` |
+| 17 | `NoPendingUpgrade` | `execute_upgrade` or `cancel_upgrade` was called with no upgrade proposed. | `execute_upgrade`, `cancel_upgrade` |
+| 18 | `UpgradeDelayNotElapsed` | `execute_upgrade` was called before the proposed upgrade's timelock elapsed. | `execute_upgrade` |
+| 19 | `UpgradeTimelockEnabled` | The immediate `upgrade` entry point was called while a non-zero `upgrade_delay` is configured. | `upgrade` |
+| 20 | `InvalidCategories` | `set_categories` was given a category mask with one or more reserved bits set (bits 8–31). | `set_categories` |
+| 21 | `NameTaken` | The supplied name, after trimming ASCII whitespace and folding ASCII letters to lowercase, is already in use by another registered NGO. | `register`, `update_name` |
+| 22 | `InvalidCountryCode` | `set_country_code` was given a code that is not exactly two ASCII uppercase letters (ISO 3166-1 alpha-2, e.g. `NG`). | `set_country_code` |
 
 ## Status
 

@@ -74,6 +74,28 @@ stellar contract invoke --id "$VAULT_ID" --source "$DONOR" --network "$NETWORK" 
 
 The call returns the new stream ID. Use that ID to withdraw from the stream.
 
+## Read stream state
+
+`get_stream` returns the full stream record, `pending_accrual` returns the gross
+amount accrued so far, and `depletion_time` returns the ledger timestamp when
+the balance reaches zero, or no timestamp if the stream will never deplete.
+Replace `0` with the stream ID returned by `create_stream`.
+
+These are read-only views: none requires authorization, so no account must
+sign. The `--source` identity only provides the transaction source for
+simulation, and `--send=no` prevents the CLI from submitting a transaction.
+
+```sh
+stellar contract invoke --id "$VAULT_ID" --source "$DONOR" --network "$NETWORK" --send=no \
+  -- get_stream --stream_id 0
+
+stellar contract invoke --id "$VAULT_ID" --source "$DONOR" --network "$NETWORK" --send=no \
+  -- pending_accrual --stream_id 0
+
+stellar contract invoke --id "$VAULT_ID" --source "$DONOR" --network "$NETWORK" --send=no \
+  -- depletion_time --stream_id 0
+```
+
 ## Withdraw accrued funds
 
 The NGO identity associated with the stream must sign:
